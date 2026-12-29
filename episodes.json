@@ -1,0 +1,20 @@
+{
+ "episodes": [
+  {
+   "id": "test",
+   "num": "",
+   "title": "Test clip",
+   "art": "img/card1.jpg",
+   "dur": 11.2,
+   "small": {
+    "file": "test-small-0c83066c.mp4",
+    "size": 666293,
+    "hevc": 1
+   },
+   "full": {
+    "file": "test-full-b94e9f05.mp4",
+    "size": 5812120
+   }
+  }
+ ]
+}
