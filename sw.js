@@ -1,8 +1,14 @@
 // Shell and downloaded episodes both live on the phone, so nothing here waits on the network when it doesn't have to.
-const SHELL='shell-16b78d105e',VID='video-v1',ART='art-v1',FILES=['./','index.html','app.css','app.js','manifest.webmanifest','episodes.json','img/cover.jpg','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(![SHELL,VID,ART].includes(k))await caches.delete(k);await self.clients.claim()})()));
+const SHELL='shell-da0c07ada0',VID='video-v1',ART='art-v1',FILES=['./','index.html','app.css','app.js','glass.js','manifest.webmanifest','episodes.json','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
 const root=new URL('./',self.location).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(SHELL);await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
+  // posters come along with the app, so a new version never opens to blank pages on a plane
+  try{const a=await caches.open(ART);for(const x of(await(await c.match(root+'episodes.json')).json()).episodes)if(!await a.match(root+x.art)){const r=await fetch(root+x.art);if(r.ok)await a.put(root+x.art,r)}}catch{}
+  await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(![SHELL,VID,ART].includes(k))await caches.delete(k);
+  try{const l=new Set((await(await(await caches.open(SHELL)).match(root+'episodes.json')).json()).episodes.map(x=>root+x.art)),a=await caches.open(ART);for(const q of await a.keys())if(!l.has(q.url))await a.delete(q)}catch{}
+  await self.clients.claim()})()));
 // play/<file>?size=&chunk= is assembled from saved pieces, answering the byte ranges iOS asks for
 async function play(req,u){
   const size=+u.searchParams.get('size'),ch=+u.searchParams.get('chunk'),name=u.pathname.split('/play/')[1],c=await caches.open(VID);
