@@ -1,7 +1,7 @@
 // Shell and downloaded episodes both live on the phone, so nothing here waits on the network when it doesn't have to.
-const SHELL='shell-v1',VID='video-v1',FILES=['./','index.html','app.css','app.js','manifest.webmanifest','episodes.json','img/cover.jpg','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
+const SHELL='shell-16b78d105e',VID='video-v1',ART='art-v1',FILES=['./','index.html','app.css','app.js','manifest.webmanifest','episodes.json','img/cover.jpg','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==SHELL&&k!==VID)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(![SHELL,VID,ART].includes(k))await caches.delete(k);await self.clients.claim()})()));
 const root=new URL('./',self.location).href;
 // play/<file>?size=&chunk= is assembled from saved pieces, answering the byte ranges iOS asks for
 async function play(req,u){
@@ -17,7 +17,13 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(root))return;
   if(u.pathname.includes('/play/'))return e.respondWith(play(e.request,u));
   if(u.pathname.includes('/v/'))return; // straight to the network
+  if(u.pathname.endsWith('/episodes.json'))return e.respondWith(list(u));
+  // app files come from the phone and only change together, when a new version of this worker installs. Covers are kept once seen.
   e.respondWith((async()=>{
-    const c=await caches.open(SHELL),key=e.request.mode==='navigate'?root:u.origin+u.pathname,hit=await c.match(key);
-    const net=fetch(key,{cache:'no-cache'}).then(r=>{if(r.ok&&!r.redirected)return c.put(key,r.clone()).then(()=>r);return r});
-    if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})())});
+    const key=e.request.mode==='navigate'?root:u.origin+u.pathname,hit=await caches.match(key);if(hit)return hit;
+    const r=await fetch(key);if(r.ok&&!r.redirected&&u.pathname.includes('/img/'))await(await caches.open(ART)).put(key,r.clone());return r})())});
+// The list. ?fresh asks the site; the saved copy is only replaced by a real list, never by a Wi-Fi login page.
+async function list(u){
+  const c=await caches.open(SHELL),key=root+'episodes.json';if(!u.searchParams.has('fresh')){const hit=await c.match(key);if(hit)return hit}
+  const r=await fetch(`${key}?t=${Date.now()}`,{cache:'no-store'}),t=await r.clone().text();try{if(r.ok&&JSON.parse(t).episodes.length)await c.put(key,new Response(t,{headers:{'Content-Type':'application/json'}}))}catch{}
+  return r}
