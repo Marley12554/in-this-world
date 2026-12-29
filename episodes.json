@@ -31,6 +31,22 @@
     "file": "ep01-full-93702300.mp4",
     "size": 62080047
    }
+  },
+  {
+   "id": "ep02",
+   "num": "2",
+   "title": "Episode 02",
+   "art": "img/card1.jpg",
+   "dur": 153.875,
+   "small": {
+    "file": "ep02-small-338b4863.mp4",
+    "size": 9617910,
+    "hevc": 1
+   },
+   "full": {
+    "file": "ep02-full-e5c00e85.mp4",
+    "size": 53669716
+   }
   }
  ]
 }
