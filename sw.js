@@ -1,5 +1,5 @@
 // Shell and downloaded episodes both live on the phone, so nothing here waits on the network when it doesn't have to.
-const SHELL='shell-da0c07ada0',VID='video-v1',ART='art-v1',FILES=['./','index.html','app.css','app.js','glass.js','manifest.webmanifest','episodes.json','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
+const SHELL='shell-3c484ae634',VID='video-v1',ART='art-v1',FILES=['./','index.html','app.css','app.js','glass.js','manifest.webmanifest','episodes.json','img/icon-180.png','img/icon-192.png','img/icon-512.png'];
 const root=new URL('./',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(SHELL);await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
