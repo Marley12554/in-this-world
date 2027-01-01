@@ -18,23 +18,6 @@
    }
   },
   {
-   "id": "ep02",
-   "num": "2",
-   "title": "Episode 2",
-   "art": "img/ep02-7fb39174.webp",
-   "tone": "#7e645f",
-   "dur": 153.875,
-   "small": {
-    "file": "ep02-small-338b4863.mp4",
-    "size": 9617910,
-    "hevc": 1
-   },
-   "full": {
-    "file": "ep02-full-e5c00e85.mp4",
-    "size": 53669716
-   }
-  },
-  {
    "id": "ep03",
    "num": "3",
    "title": "Episode 3",
