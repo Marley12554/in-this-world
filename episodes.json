@@ -23,15 +23,15 @@
    "title": "Episode 3",
    "art": "img/ep03-9d4c9e55.webp",
    "tone": "#515b88",
-   "dur": 163.98,
+   "dur": 205.833333,
    "small": {
-    "file": "ep03-small-75b61fa2.mp4",
-    "size": 10183854,
+    "file": "ep03-small-5cac810a.mp4",
+    "size": 12786737,
     "hevc": 1
    },
    "full": {
-    "file": "ep03-full-723cd81b.mp4",
-    "size": 56505868
+    "file": "ep03-full-f728f826.mp4",
+    "size": 69956403
    }
   }
  ]
